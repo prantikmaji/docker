@@ -4,25 +4,41 @@ services:
   mongo:
     image: mongo
     ports:
-    - 27017:27017
+      - 27017:27017
     environment:
       MONGO_INITDB_ROOT_USERNAME: admin
       MONGO_INITDB_ROOT_PASSWORD: qwerty # <-- Matches the password below
 
-  mongo-express: 
+  mongo-express:
     image: mongo-express
     ports:
-    - 8081:8081
+      - 8081:8081
 
     environment:
       # CRITICAL FIX: The password must be 'qwerty' to connect to the mongo service.
-      ME_CONFIG_MONGODB_URL: mongodb://admin:qwerty@mongo:27017/ 
-      
-      # These credentials (admin/qwerty) are used by mongo-express to log into MongoDB 
+      ME_CONFIG_MONGODB_URL: mongodb://admin:qwerty@mongo:27017/
+
+      # These credentials (admin/qwerty) are used by mongo-express to log into MongoDB
       # (They match the root user set in the mongo service)
       ME_CONFIG_MONGODB_ADMINUSERNAME: admin
       ME_CONFIG_MONGODB_ADMINPASSWORD: qwerty
-      
+
       # These credentials (admin/password) are for the *Mongo Express Web UI Login*
       ME_CONFIG_BASICAUTH_USERNAME: admin
       ME_CONFIG_BASICAUTH_PASSWORD: password
+
+  api:
+  # CRITICAL: Uses your existing, pre-built image
+    image: testapp:1.0
+    container_name: node-api
+    restart: always
+  # Map host port 5050 to container port 5050
+    ports:
+    - "5050:5050"
+    environment:
+      # These environment variables override the defaults in the Dockerfile
+      # and correctly use the service name 'mongo' for network communication.
+      MONGO_URL: mongodb://admin:qwerty@mongo:27017
+      PORT: 5050
+    depends_on:
+      - mongo
