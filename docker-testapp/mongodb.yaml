@@ -27,18 +27,38 @@ services:
       ME_CONFIG_BASICAUTH_USERNAME: admin
       ME_CONFIG_BASICAUTH_PASSWORD: password
 
+  # api:
+  # # CRITICAL: Uses your existing, pre-built image
+  #   image: testapp:1.0
+  #   container_name: node-api
+  #   restart: always
+  # # Map host port 5050 to container port 5050
+  #   ports:
+  #   - "5050:5050"
+  #   environment:
+  #     # These environment variables override the defaults in the Dockerfile
+  #     # and correctly use the service name 'mongo' for network communication.
+  #     MONGO_URL: mongodb://admin:qwerty@mongo:27017
+  #     PORT: 5050
+  #   depends_on:
+  #     - mongo
+
+
+  # 1. THE API SERVICE (Node.js)
   api:
-  # CRITICAL: Uses your existing, pre-built image
-    image: testapp:1.0
+    # CRITICAL: Build the image using the Dockerfile in the current directory
+    build: . 
+    # Tag the resulting image so it's named consistently
+    image: testapp:1.0 
     container_name: node-api
     restart: always
-  # Map host port 5050 to container port 5050
+    # Map host port 5050 to container port 5050
     ports:
-    - "5050:5050"
+      - "5050:5050" 
     environment:
-      # These environment variables override the defaults in the Dockerfile
-      # and correctly use the service name 'mongo' for network communication.
+      # Use the MongoDB service name for cross-container communication
       MONGO_URL: mongodb://admin:qwerty@mongo:27017
       PORT: 5050
+    # Ensure the database is ready before the API tries to connect
     depends_on:
       - mongo
